@@ -52,7 +52,7 @@ class DataLayers {
       return L.marker(latlng);
     }
     if(configLayer?.categoryStyle?.iconMap){
-      console.log(rangeColor);
+      // console.log(rangeColor);
       
       const iconMapProp = configLayer.categoryStyle.iconMap.property
       const iconMap = configLayer.categoryStyle.iconMap.icons
@@ -789,7 +789,6 @@ class DataLayers {
   }
   getMapBoundsPolygon(map) {
     const bounds = map.getBounds();
-
     const southWest = bounds.getSouthWest();
     const northEast = bounds.getNorthEast();
 

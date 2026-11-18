@@ -94,9 +94,14 @@ class Filters {
           layerData.clusterLayer.addLayer(layerData.layer);
         }
         const layerName = layerData.layer.getLayerId(layerData.layer);
-        document.getElementById(`map-layer-count-${layerName}`).innerText = `${
-          layerData.layer.getLayers().length
-        } items shown`;
+        
+        //New block to catch where a filter doesn't apply to a layer e.g. wards layer.
+        const legendLayerCount = document.getElementById(`map-layer-count-${layerName}`)
+        if(legendLayerCount){
+          legendLayerCount.innerText = `${
+            layerData.layer.getLayers().length
+            } items shown`;
+          }
       }
     }
   }
