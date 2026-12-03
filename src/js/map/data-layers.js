@@ -141,7 +141,7 @@ class DataLayers {
           } else if(field.link) {
              const url = `<a href="${value}" target="_blank">${label}&nbsp;&nbsp;<i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
              stringPopup += url
-            //  console.log(url);
+             console.log(url);
           } else {
               stringPopup += `<p class="${nameClass}">${value}</p>`;
               
