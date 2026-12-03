@@ -125,21 +125,26 @@ class DataLayers {
           let label = field.label
           let name = field.name
           let value = feature.properties[name]
-          let nameStyle = field.nameStyle ?? "popup__text"
+          let nameStyle = field.nameStyle ?? ""
+          let nameClass = field.nameClass ?? "popup__text"
           let iconPrefix = field.iconPrefix
           let iconSuffix = field.iconSuffix 
         if (
           value !== "" &&
           value !== null
         ) {
-          if (field.label != "") {
+          if (!field.link && field.label && field.label != "") {
             stringPopup += `<p class="popup__text">
               <span class="popup__label">${field.label}</span>:
-              <span class="" style="${nameStyle}">${value??''}</span>
+              <span class="${nameClass}" style="${nameStyle}">${value??''}</span>
             </p>`
-          } 
-            else {
-              stringPopup += `<p class="${nameStyle}">${value}</p>`;
+          } else if(field.link) {
+             const url = `<a href="${value}" target="_blank">${label}&nbsp;&nbsp;<i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
+             stringPopup += url
+            //  console.log(url);
+          } else {
+              stringPopup += `<p class="${nameClass}">${value}</p>`;
+              
           }
         }
       }
