@@ -44,3 +44,30 @@
     }
   }
 }
+
+/* The outer group is always flex so fieldsets sit side-by-side */
+.filters__form-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.filters__fieldset {
+  flex: 1 1 200px;
+  margin-bottom: 0;
+}
+
+/* Vertical fieldset: checkboxes stack top-to-bottom inside the fieldset */
+.filters__fieldset--vertical .govuk-checkboxes {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Horizontal fieldset: checkboxes sit side-by-side inside the fieldset */
+.filters__fieldset--horizontal .govuk-checkboxes {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}

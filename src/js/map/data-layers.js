@@ -515,7 +515,7 @@ class DataLayers {
           }
         }  
       } 
-      else if (this.mapConfig.showFirstLayerOnLoad && sortOrder == 1){
+      else if ((this.mapConfig.showFirstLayerOnLoad && sortOrder == 1 )|| configLayer.layerHidden == false){
         if (cluster) {    
           if (this.map.getZoom() >= displayMinScale && this.map.getZoom() <= displayMaxScale){
             this.map.addLayer(clusterLayer);
@@ -545,7 +545,7 @@ class DataLayers {
           }  
         } 
       }
-      else if (this.mapConfig.showFirstLayerOnLoad && sortOrder == 1){
+      else if ((this.mapConfig.showFirstLayerOnLoad && sortOrder == 1)|| configLayer.layerHidden == false){
         if (cluster) {     
           this.map.addLayer(clusterLayer);
         }
@@ -632,34 +632,6 @@ class DataLayers {
         }  
       }
       
-      const layerPersonas = configLayer.personas;
-      for (const x in this.personas) {
-        if (layerPersonas.includes(this.personas[x].id)) {
-          if (cluster) {
-            this.personas[x].layers.push(clusterLayer);
-          }
-          else {
-            this.personas[x].layers.push(layer);
-          }
-        }
-      }
-      
-      //only happens once, after the last layer has loaded
-      if (this.loadedLayerCount == this.layerCount) {
-        this.createControl();
-
-        if (this.mapConfig.personas && this.mapConfig.personas.length > 0) {
-          this.personasClass = new Personas(
-            this.mapClass,
-            this.layers,
-            this.personas,
-            this.layerControl,
-            this.overlayMaps,
-            this.filters
-          );
-          this.personasClass.init();
-        }
-      }
     } 
 
     if (this.mapConfig.search && searchable){
@@ -673,10 +645,10 @@ class DataLayers {
       this.search.createMarkup();
     }    
     
-    //only happens once, after the last layer has loaded - create filters above the map
-    if (this.mapConfig.filtersSection && this.loadedLayerCount == this.layerCount) {
-      this.filters = new Filters(this.mapClass, this.layersData);
-      this.filters.init();
+    
+    //LEGEND Control only happens once, after the last layer has loaded
+    if (this.loadedLayerCount == this.layerCount) {
+      this.createControl();
     }
 
     // Only happens once, after the last layer has loaded - create list view and or statistics tables after the map
@@ -690,6 +662,43 @@ class DataLayers {
     //   this.list.init();
     // }
 
+    //only happens once, after the last layer has loaded - create filters above the map
+    if (this.mapConfig.filtersSection && this.loadedLayerCount == this.layerCount) {
+      this.filters = new Filters(this.mapClass, this.layersData);
+      this.filters.init();
+    }
+
+    // PERSONAS Only happens once after all layers have been loaded and the filters have been instantiated
+    if (this.loadedLayerCount == this.layerCount) {
+      
+   
+      if (this.mapConfig.personas && this.mapConfig.personas.length > 0) {
+          this.personasClass = new Personas(
+            this.mapClass,
+            this.layers,
+            this.personas,
+            this.layerControl,
+            this.overlayMaps,
+            this.filters
+          );
+          this.personasClass.init();
+      }
+
+    }
+    // PERSONAS Load personas into state
+    const layerPersonas = configLayer.personas;
+      for (const x in this.personas) {
+        if (layerPersonas.includes(this.personas[x].id)) {
+          if (cluster) {
+            this.personas[x].layers.push(clusterLayer);
+          }
+          else {
+            this.personas[x].layers.push(layer);
+          }
+        }
+    }
+      
+
     // Only happens once, after the last layer has loaded - create list view and or statistics tables after the map
     if ((this.mapConfig.statistics||this.mapConfig.list) && this.loadedLayerCount == this.layerCount) {
       this.statistics = new Table(this.mapClass,this.layersData);
@@ -702,7 +711,7 @@ class DataLayers {
       this.showAddressSearch.init();
     }
 
-    //TEST aCCESSIBLITY
+    //ACCESSIBLITY
     if (this.loadedLayerCount == this.layerCount){
       let AccessibilityControl = new Accessibility(undefined);
       AccessibilityControl.init()

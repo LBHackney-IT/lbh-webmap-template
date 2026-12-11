@@ -19,11 +19,13 @@ class Filters {
     this.filters = this.mapConfig.filtersSection.filters;
     this.filtersSectionTitle = this.mapConfig.filtersSection.filtersSectionTitle || 'Filter';
     this.filtersSectionState = this.mapConfig.filtersSection.filtersSectionState || 'closed';
+    this.filtersSectionLayout = this.mapConfig.filtersSection?.filtersSectionLayout ?? 'vertical';
     
     this.createMarkup();
     this.updateCheckboxStates();
     this.setFilterInputAction();
     this.bindClearButton();
+    this.resetToDefaults()
   }
 
   bindClearButton() {
@@ -33,36 +35,50 @@ class Filters {
   }
 
   createMarkup() {
-    let html = `<details class="govuk-details lbh-details" data-module="govuk-details" ${this.filtersSectionState}>
+  const isHorizontal = this.filtersSectionLayout === 'horizontal';
+  const fieldsetLayoutClass = isHorizontal
+    ? 'filters__fieldset--horizontal'
+    : 'filters__fieldset--vertical';
+
+  let html = `<details class="govuk-details lbh-details" data-module="govuk-details" ${this.filtersSectionState}>
     <summary class="govuk-details__summary">
-      <span class="govuk-details__summary-text">`
-      + this.filtersSectionTitle
-        +`</span>
+      <span class="govuk-details__summary-text">${this.filtersSectionTitle}</span>
     </summary>
-    <div class="govuk-details__text"><div class="govuk-form-group lbh-form-group filters__form-group">`;
-    for (const [key, filter] of Object.entries(this.filters)) {
-      html += `<fieldset class="govuk-fieldset filters__fieldset" aria-describedby="nationality-hint">
-        <legend class="govuk-fieldset__legend">
-          ${filter.heading}
-        </legend>
-        <div class="govuk-checkboxes govuk-checkboxes--small lbh-checkboxes">`;
-      for (let i = 0; i < filter.options.length; i++) {
-        html += `
-              <div class="govuk-checkboxes__item">
-                <input class="govuk-checkboxes__input ${FILTER_INPUT_CLASS}" id="${
-          i === 0 ? key : key + "-" + i
-        }" name="${key}" type="checkbox" value="${filter.options[i]}">
-                <label class="govuk-label govuk-checkboxes__label" for="${
-                  i === 0 ? key : key + "-" + i
-                }">
-              ${filter.options[i]}
-            </label>
-              </div>`;
-      }
-      html += `</div>
-      </fieldset>`;
+    <div class="govuk-details__text">
+      <div class="govuk-form-group lbh-form-group filters__form-group">`;
+
+  for (const [key, filter] of Object.entries(this.filters)) {
+    let defaults =  filter?.defaults
+    html += `
+        <fieldset class="govuk-fieldset filters__fieldset ${fieldsetLayoutClass}">
+          ${filter.heading != '' ? `<legend class="govuk-fieldset__legend">
+            ${filter.heading}
+          </legend>` :''}
+          <div class="govuk-checkboxes govuk-checkboxes--small lbh-checkboxes">`;
+
+    for (let i = 0; i < filter.options.length; i++) {
+      const inputId = i === 0 ? key : `${key}-${i}`;
+      html += `
+            <div class="govuk-checkboxes__item">
+              ${!defaults?`<input class="govuk-checkboxes__input ${FILTER_INPUT_CLASS}" id="${inputId}" name="${key}" type="checkbox" checked value="${filter.options[i]}">`:
+              `<input class="govuk-checkboxes__input ${FILTER_INPUT_CLASS}" id="${inputId}" name="${key}" type="checkbox" ${defaults.includes(filter.options[i])?"checked":""} value="${filter.options[i]}">`
+            }
+              <label class="govuk-label govuk-checkboxes__label" for="${inputId}">
+                ${filter.options[i]}
+              </label>
+            </div>`;
     }
-    html += `</div></div></details><button id="filters-clear" class="govuk-button lbh-button filters__clear">Clear filters</button></section>`;
+
+    html += `
+          </div>
+        </fieldset>`;
+  }
+
+  html += `
+      </div>
+    </div>
+  </details>
+  <button id="filters-clear" class="govuk-button lbh-button filters__clear">Clear filters</button></section>`;
     this.mapClass.addMarkupJustAboveMap(html, "filters", "filters");
     this.clearButton = document.getElementById("filters-clear");
   }
@@ -94,16 +110,19 @@ class Filters {
           layerData.clusterLayer.addLayer(layerData.layer);
         }
         const layerName = layerData.layer.getLayerId(layerData.layer);
-        
+      
+   
         //New block to catch where a filter doesn't apply to a layer e.g. wards layer.
         const legendLayerCount = document.getElementById(`map-layer-count-${layerName}`)
+        
         if(legendLayerCount){
           legendLayerCount.innerText = `${
             layerData.layer.getLayers().length
-            } items shown`;
+            } ${layerData.configLayer.countLabel??"items"} shown`;
           }
       }
     }
+    
   }
 
   setFilterInputAction() {
@@ -141,7 +160,19 @@ class Filters {
 
     return isFiltered;
   }
+  resetToDefaults() {
+    for (const input of document.querySelectorAll(`.${FILTER_INPUT_CLASS}`)) {
+      const defaults = this.filters[input.name]?.defaults;
+      input.checked = !defaults ? true : defaults.includes(input.value);
+    }
+    this.reload();
+  }
 
+  checkAllBoxes(){
+    document
+      .querySelectorAll(`.${FILTER_INPUT_CLASS}:checked`)
+      .forEach(input => (input.checked = true));
+  }
   clearFilters() {
     document
       .querySelectorAll(`.${FILTER_INPUT_CLASS}:checked`)
