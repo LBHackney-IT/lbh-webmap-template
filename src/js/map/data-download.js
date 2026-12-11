@@ -28,7 +28,7 @@ class DataDownload {
         }
     }
     createdownloadsMarkUp(){
-        console.log('Creating Downloads Markup...')
+        // console.log('Creating Downloads Markup...')
 
         const dataDownloads =  document.getElementById('data-downloads')
         dataDownloads && dataDownloads.remove()

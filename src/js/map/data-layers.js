@@ -738,7 +738,8 @@ class DataLayers {
       position: "topleft"
     });
     const mapLegend = document.getElementById("legend");
-    mapLegend.appendChild(this.layerControl.getContainer());
+    
+    mapLegend?.appendChild(this.layerControl.getContainer());
     L.DomEvent.on(this.layerControl.getContainer(), "click", () => {
       L.DomEvent.stopPropagation;
       if (this.personasClass) {
