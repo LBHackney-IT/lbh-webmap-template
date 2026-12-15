@@ -95,10 +95,6 @@ class Personas {
       }
     }
 
-    if (this.filters) {
-      this.filters.clearFilters();
-    }
-
     //add layers from that group
     for (const layer of persona.layers) {
       this.map.addLayer(layer);
@@ -110,6 +106,11 @@ class Personas {
           }
         }
       }
+    }
+    
+    if(this.filters){
+      this.filters?.reload()
+      
     }
   }
 }

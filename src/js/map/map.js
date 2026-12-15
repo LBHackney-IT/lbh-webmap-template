@@ -634,7 +634,7 @@ class Map {
     element.setAttribute("id", id);
     element.classList.add(className);
     element.innerHTML = markup;
-    console.log(this.container);
+    // console.log(this.container);
     this.container.insertBefore(element, this.container.firstChild);
   }
 
