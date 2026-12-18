@@ -111,7 +111,7 @@ body,
     overflow-x: hidden;
     @include govuk-media-query($from: desktop) {
       @include lbh-rem(width, 400);
-      transform: translateX(-400px);
+      // transform: translateX(-400px);
       height: 1000px;
     }
   }
